@@ -114,4 +114,8 @@ pytest tests/
 
 ## 许可证
 
-Apache-2.0
+MIT License
+
+Copyright (c) 2026 武汉草果科技有限公司
+
+详见 [LICENSE](LICENSE) 文件。
