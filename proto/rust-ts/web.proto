@@ -1,0 +1,165 @@
+syntax = "proto3";
+
+package cgbase.rust_ts;
+
+option rust_package = "cgbase_proto::rust_ts";
+
+// ==================== 安全 Web 接口 ====================
+
+// 用户会话验证请求
+message SessionValidateRequest {
+  string session_token = 1;
+  string tenant_id = 2;
+  repeated string required_permissions = 3;
+}
+
+// 用户会话验证响应
+message SessionValidateResponse {
+  bool valid = 1;
+  string user_id = 2;
+  string role = 3;
+  repeated string permissions = 4;
+  int64 expires_at = 5;
+}
+
+// 数据加密请求 (前端到 Rust)
+message WebEncryptRequest {
+  bytes plaintext = 1;
+  string data_type = 2;               // form, file, message
+  string encryption_context = 3;
+}
+
+// 数据加密响应
+message WebEncryptResponse {
+  bytes ciphertext = 1;
+  string key_id = 2;
+  int64 encrypt_time_us = 3;
+}
+
+// 文件上传安全检查请求
+message FileUploadCheckRequest {
+  string filename = 1;
+  int64 file_size = 2;
+  bytes file_preview = 3;             // 前 4KB 用于检测
+  string content_type = 4;
+  string user_id = 5;
+}
+
+// 文件上传安全检查响应
+message FileUploadCheckResponse {
+  bool allowed = 1;
+  string threat_type = 2;             // malware, suspicious, safe
+  float risk_score = 3;
+  repeated string warnings = 4;
+  string sanitized_filename = 5;
+}
+
+// ==================== 文档处理接口 ====================
+
+// 文档加密请求
+message DocumentEncryptRequest {
+  bytes document_data = 1;
+  string document_type = 2;           // pdf, docx, ofd
+  string encryption_level = 3;        // standard, enhanced, maximal
+  map<string, string> metadata = 4;
+}
+
+// 文档加密响应
+message DocumentEncryptResponse {
+  bytes encrypted_document = 1;
+  string document_id = 2;
+  string hash_sm3 = 3;
+  int64 encrypt_time_us = 4;
+}
+
+// 文档签名请求
+message DocumentSignRequest {
+  bytes document_data = 1;
+  string signer_id = 2;
+  string signature_algorithm = 3;     // SM2withSM3
+  bytes signer_certificate = 4;
+}
+
+// 文档签名响应
+message DocumentSignResponse {
+  bytes signed_document = 1;
+  bytes signature = 2;
+  string signature_id = 3;
+  int64 sign_time = 4;                // Unix timestamp
+}
+
+// ==================== 审计日志接口 ====================
+
+// Web 操作审计请求
+message WebAuditRequest {
+  string user_id = 1;
+  string operation = 2;
+  string resource_type = 3;
+  string resource_id = 4;
+  bytes operation_data = 5;
+  string ip_address = 6;
+  string user_agent = 7;
+  int64 timestamp = 8;
+}
+
+// Web 操作审计响应
+message WebAuditResponse {
+  string audit_id = 1;
+  string chain_hash = 2;
+  bool recorded = 3;
+}
+
+// ==================== 实时通信安全接口 ====================
+
+// WebSocket 消息加密请求
+message WebSocketEncryptRequest {
+  bytes message = 1;
+  string channel = 2;
+  string recipient_id = 3;
+}
+
+// WebSocket 消息加密响应
+message WebSocketEncryptResponse {
+  bytes encrypted_message = 1;
+  string message_id = 2;
+  int64 encrypt_time_us = 3;
+}
+
+// WebSocket 消息解密请求
+message WebSocketDecryptRequest {
+  bytes encrypted_message = 1;
+  string channel = 2;
+  string recipient_id = 3;
+}
+
+// WebSocket 消息解密响应
+message WebSocketDecryptResponse {
+  bytes message = 1;
+  bool valid = 2;
+  string sender_id = 3;
+  int64 decrypt_time_us = 4;
+}
+
+// ==================== 服务定义 ====================
+
+service RustWebBridge {
+  // 会话验证
+  rpc ValidateSession(SessionValidateRequest) returns (SessionValidateResponse);
+  
+  // 数据加密
+  rpc EncryptForWeb(WebEncryptRequest) returns (WebEncryptResponse);
+  
+  // 文件上传安全检查
+  rpc CheckFileUpload(FileUploadCheckRequest) returns (FileUploadCheckResponse);
+  
+  // 文档处理
+  rpc EncryptDocument(DocumentEncryptRequest) returns (DocumentEncryptResponse);
+  rpc SignDocument(DocumentSignRequest) returns (DocumentSignResponse);
+  
+  // 审计
+  rpc RecordWebAudit(WebAuditRequest) returns (WebAuditResponse);
+  
+  // WebSocket 安全
+  rpc EncryptWebSocket(WebSocketEncryptRequest) returns (WebSocketEncryptResponse);
+  rpc DecryptWebSocket(WebSocketDecryptRequest) returns (WebSocketDecryptResponse);
+}

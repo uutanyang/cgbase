@@ -1,0 +1,205 @@
+version: '3.8'
+
+services:
+  # Rust 核心引擎 (生产配置)
+  rust-core:
+    build:
+      context: ./engines/rust-core
+      dockerfile: ../infra/docker/Dockerfile.rust
+      args:
+        - BUILD_MODE=release
+    ports:
+      - "9092:9092"
+    environment:
+      - RUST_LOG=warn
+    deploy:
+      replicas: 2
+      resources:
+        limits:
+          cpus: '2'
+          memory: 512M
+    networks:
+      - cgbase-prod-net
+
+  # Java 业务引擎 (生产配置)
+  java-biz:
+    build:
+      context: ./engines/java-biz
+      dockerfile: ../infra/docker/Dockerfile.java
+      args:
+        - BUILD_MODE=production
+    ports:
+      - "9090:9090"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - JAVA_OPTS=-Xms1g -Xmx2g -XX:+UseG1GC
+    depends_on:
+      - postgres-prod
+      - redis-prod
+    deploy:
+      replicas: 3
+      resources:
+        limits:
+          cpus: '4'
+          memory: 2G
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9090/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - cgbase-prod-net
+
+  # Go 云原生引擎 (生产配置)
+  go-cloud:
+    build:
+      context: ./engines/go-cloud
+      dockerfile: ../infra/docker/Dockerfile.go
+    ports:
+      - "8080:8080"
+      - "1883:1883"
+    environment:
+      - GO_ENV=production
+    depends_on:
+      - redis-prod
+      - tdengine-prod
+    deploy:
+      replicas: 2
+      resources:
+        limits:
+          cpus: '2'
+          memory: 1G
+    networks:
+      - cgbase-prod-net
+
+  # Python AI 引擎 (生产配置)
+  python-ai:
+    build:
+      context: ./engines/python-ai
+      dockerfile: ../infra/docker/Dockerfile.python
+      args:
+        - BUILD_MODE=production
+    ports:
+      - "9091:9091"
+    environment:
+      - PYTHON_ENV=production
+      - NVIDIA_VISIBLE_DEVICES=all
+    volumes:
+      - model-storage:/app/models
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: '4'
+          memory: 4G
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    networks:
+      - cgbase-prod-net
+
+  # TypeScript 前端 (生产配置)
+  ts-web:
+    build:
+      context: ./engines/ts-web
+      dockerfile: ../infra/docker/Dockerfile.ts
+      args:
+        - BUILD_MODE=production
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+    deploy:
+      replicas: 2
+      resources:
+        limits:
+          cpus: '1'
+          memory: 512M
+    networks:
+      - cgbase-prod-net
+
+  # PostgreSQL 高可用
+  postgres-prod:
+    image: postgres:15
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=${DB_USER}
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+      - POSTGRES_DB=cgbase
+      - POSTGRES_MAX_CONNECTIONS=200
+    volumes:
+      - postgres-prod-data:/var/lib/postgresql/data
+    deploy:
+      resources:
+        limits:
+          cpus: '4'
+          memory: 8G
+    networks:
+      - cgbase-prod-net
+
+  # Redis 集群
+  redis-prod:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    command: redis-server --maxmemory 2gb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis-prod-data:/data
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+    networks:
+      - cgbase-prod-net
+
+  # TDengine 集群
+  tdengine-prod:
+    image: tdengine/tdengine:3.0
+    ports:
+      - "6030:6030"
+      - "6041:6041"
+    environment:
+      - TAOS_MAX_CONNECTIONS=10000
+    volumes:
+      - tdengine-prod-data:/var/lib/taos
+    deploy:
+      resources:
+        limits:
+          cpus: '4'
+          memory: 8G
+    networks:
+      - cgbase-prod-net
+
+  # MinIO 集群
+  minio-prod:
+    image: minio/minio:latest
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      - MINIO_ROOT_USER=${MINIO_USER}
+      - MINIO_ROOT_PASSWORD=${MINIO_PASSWORD}
+    volumes:
+      - minio-prod-data:/data
+    command: server /data --console-address ":9001"
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+    networks:
+      - cgbase-prod-net
+
+networks:
+  cgbase-prod-net:
+    driver: bridge
+
+volumes:
+  postgres-prod-data:
+  redis-prod-data:
+  tdengine-prod-data:
+  minio-prod-data:
+  model-storage:

@@ -1,0 +1,145 @@
+syntax = "proto3";
+
+package cgbase.go_python;
+
+option python_package = "cgbase_proto.go_python";
+option go_package = "cgbase/proto/gopy";
+
+// ==================== AI 任务调度接口 ====================
+
+// AI 任务请求
+message AITaskRequest {
+  string task_id = 1;
+  string task_type = 2;               // inference, training, preprocessing
+  string model_name = 3;
+  bytes input_data = 4;
+  map<string, string> parameters = 5;
+  int32 priority = 6;                 // 1-10
+  int32 timeout_ms = 7;
+  bool stream_result = 8;
+}
+
+// AI 任务响应
+message AITaskResponse {
+  string task_id = 1;
+  string status = 2;                  // pending, running, completed, failed
+  bytes result_data = 3;
+  float progress = 4;                 // 0.0-1.0
+  int64 execution_time_us = 5;
+  string error_message = 6;
+}
+
+// AI 任务状态查询请求
+message AITaskStatusRequest {
+  string task_id = 1;
+}
+
+// AI 任务状态查询响应
+message AITaskStatusResponse {
+  string task_id = 1;
+  string status = 2;
+  float progress = 3;
+  int64 elapsed_time_ms = 4;
+  bytes intermediate_result = 5;
+}
+
+// ==================== GPU 资源调度接口 ====================
+
+// GPU 资源请求
+message GPUResourceRequest {
+  string model_name = 1;
+  int32 gpu_memory_mb = 2;
+  int32 batch_size = 3;
+  int32 priority = 4;
+  int32 timeout_ms = 5;
+}
+
+// GPU 资源响应
+message GPUResourceResponse {
+  bool allocated = 1;
+  int32 device_id = 2;
+  int32 allocated_memory_mb = 3;
+  string queue_position = 4;
+  int64 estimated_wait_ms = 5;
+}
+
+// GPU 资源释放请求
+message GPUReleaseRequest {
+  int32 device_id = 1;
+  string model_name = 2;
+}
+
+// GPU 资源释放响应
+message GPUReleaseResponse {
+  bool released = 1;
+  int32 freed_memory_mb = 2;
+}
+
+// ==================== 数据流接口 ====================
+
+// 数据流请求
+message DataStreamRequest {
+  string stream_id = 1;
+  string data_type = 2;               // image, timeseries, document
+  bytes chunk_data = 3;
+  int32 chunk_index = 4;
+  int32 total_chunks = 5;
+  bool is_last = 6;
+  map<string, string> metadata = 7;
+}
+
+// 数据流响应
+message DataStreamResponse {
+  string stream_id = 1;
+  bool received = 2;
+  int32 chunks_received = 3;
+  bytes ack_data = 4;
+}
+
+// ==================== 缓存协同接口 ====================
+
+// 缓存预热请求
+message CacheWarmupRequest {
+  string cache_type = 1;              // model, embedding, factor
+  repeated string keys = 2;
+  int32 ttl_seconds = 3;
+}
+
+// 缓存预热响应
+message CacheWarmupResponse {
+  int32 keys_cached = 1;
+  int64 warmup_time_us = 2;
+  repeated string failed_keys = 3;
+}
+
+// 缓存查询请求
+message CacheQueryRequest {
+  string cache_type = 1;
+  string key = 2;
+}
+
+// 缓存查询响应
+message CacheQueryResponse {
+  bool found = 1;
+  bytes data = 2;
+  int64 ttl_remaining = 3;
+}
+
+// ==================== 服务定义 ====================
+
+service GoPythonBridge {
+  // AI 任务调度
+  rpc SubmitAITask(AITaskRequest) returns (AITaskResponse);
+  rpc GetAITaskStatus(AITaskStatusRequest) returns (AITaskStatusResponse);
+  
+  // GPU 资源调度
+  rpc AllocateGPU(GPUResourceRequest) returns (GPUResourceResponse);
+  rpc ReleaseGPU(GPUReleaseRequest) returns (GPUReleaseResponse);
+  
+  // 数据流
+  rpc StreamData(DataStreamRequest) returns (DataStreamResponse);
+  
+  // 缓存协同
+  rpc WarmupCache(CacheWarmupRequest) returns (CacheWarmupResponse);
+  rpc QueryCache(CacheQueryRequest) returns (CacheQueryResponse);
+}

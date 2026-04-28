@@ -1,0 +1,63 @@
+app:
+  name: go-cloud
+  version: 1.0.0
+  env: prod
+
+server:
+  host: 0.0.0.0
+  port: 8080
+  mode: release
+  read_timeout: 10
+  write_timeout: 10
+
+database:
+  type: postgres
+  host: ${DB_HOST}
+  port: ${DB_PORT}
+  user: ${DB_USER}
+  password: ${DB_PASSWORD}
+  database: ${DB_NAME}
+  ssl_mode: require
+  max_conns: 100
+  min_conns: 10
+
+redis:
+  host: ${REDIS_HOST}
+  port: ${REDIS_PORT}
+  password: ${REDIS_PASSWORD}
+  db: 0
+  pool_size: 50
+
+log:
+  level: info
+  format: json
+  output: both
+  file_path: /var/log/go-cloud/app.log
+  max_size: 100
+  max_backups: 5
+  max_age: 30
+  compress: true
+
+tracing:
+  enabled: true
+  service: go-cloud
+  endpoint: ${OTEL_ENDPOINT}
+  sampler: 0.1
+
+gateway:
+  jwt:
+    secret: ${JWT_SECRET}
+  rate_limit:
+    enabled: true
+    default_rate: 10000
+    burst: 1000
+
+ratelimit:
+  default_limit: 1000
+  default_window: 60s
+
+circuit_breaker:
+  enabled: true
+  failure_threshold: 10
+  success_threshold: 5
+  timeout: 60s

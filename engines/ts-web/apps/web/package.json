@@ -1,0 +1,31 @@
+{
+  "name": "@cgbase/web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CGBase Next.js 主应用 (TS-02~03 SSR/ISR)",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "^14.0.4",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "@cgbase/schema": "workspace:*",
+    "@cgbase/ui": "workspace:*",
+    "@cgbase/a11y": "workspace:*",
+    "ai": "^2.2.31",
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.6",
+    "@types/react": "^18.2.47",
+    "@types/react-dom": "^18.2.18",
+    "typescript": "^5.3.3",
+    "eslint": "^8.56.0",
+    "eslint-config-next": "^14.0.4"
+  }
+}

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.cgbase</groupId>
+        <artifactId>cgbase-java-biz</artifactId>
+        <version>0.1.0</version>
+        <relativePath>../../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>cg-workflow</artifactId>
+    <packaging>jar</packaging>
+
+    <name>CGBase Workflow - BPMN 流程引擎</name>
+    <description>国标 BPMN 2.0 流程内核 (JV-02~05)</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.cgbase</groupId>
+            <artifactId>cg-base</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flowable</groupId>
+            <artifactId>flowable-spring-boot-starter</artifactId>
+        </dependency>
+    </dependencies>
+
+</project>

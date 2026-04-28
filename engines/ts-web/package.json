@@ -1,0 +1,46 @@
+{
+  "name": "cgbase-ts-web",
+  "version": "0.1.0",
+  "description": "CGBase TypeScript 全栈交互引擎 - 表现与桥梁层",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "build": "pnpm -r build",
+    "build:web": "pnpm --filter @cgbase/web build",
+    "build:admin": "pnpm --filter @cgbase/admin build",
+    "build:bff": "pnpm --filter @cgbase/bff build",
+    "build:packages": "pnpm --filter @cgbase/schema --filter @cgbase/ui --filter @cgbase/document --filter @cgbase/collab --filter @cgbase/a11y build",
+    "start": "pnpm -r --parallel start",
+    "lint": "pnpm -r lint",
+    "lint:fix": "pnpm -r lint:fix",
+    "format": "prettier --write \"**/*.{ts,tsx,md,json}\"",
+    "type-check": "pnpm -r type-check",
+    "test": "pnpm -r test",
+    "test:unit": "pnpm -r test:unit",
+    "test:e2e": "playwright test",
+    "clean": "pnpm -r clean && rm -rf node_modules",
+    "deps:update": "pnpm up -i -r --latest"
+  },
+  "devDependencies": {
+    "typescript": "^5.3.3",
+    "prettier": "^3.1.1",
+    "eslint": "^8.56.0",
+    "@typescript-eslint/eslint-plugin": "^6.17.0",
+    "@typescript-eslint/parser": "^6.17.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-react": "^7.33.2",
+    "eslint-plugin-react-hooks": "^4.6.0",
+    "eslint-plugin-jsx-a11y": "^6.8.0",
+    "playwright": "^1.40.1",
+    "vitest": "^1.1.0",
+    "@vitest/ui": "^1.1.0",
+    "@types/node": "^20.10.6"
+  },
+  "engines": {
+    "node": ">=18.17.0",
+    "pnpm": ">=8.10.0"
+  },
+  "packageManager": "pnpm@8.10.5",
+  "author": "CGBase Team",
+  "license": "Proprietary"
+}

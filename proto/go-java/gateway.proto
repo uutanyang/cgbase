@@ -1,0 +1,279 @@
+syntax = "proto3";
+
+package cgbase.go_java;
+
+option java_package = "com.cgbase.proto.go";
+option java_multiple_files = true;
+option go_package = "cgbase/proto/gojava";
+
+// ==================== API 网关服务 (GO-01) ====================
+
+// 路由请求
+message RouteRequest {
+  string path = 1;
+  string method = 2;                  // GET, POST, PUT, DELETE
+  bytes body = 3;
+  map<string, string> headers = 4;
+  map<string, string> query_params = 5;
+  string user_id = 6;
+  string tenant_id = 7;
+}
+
+// 路由响应
+message RouteResponse {
+  int32 status_code = 1;
+  bytes body = 2;
+  map<string, string> headers = 3;
+  int64 latency_ms = 4;
+  string upstream_service = 5;
+  string error_message = 6;
+}
+
+// 限流检查请求 (GO-02)
+message RateLimitCheckRequest {
+  string key = 1;                     // 限流键 (user_id, ip, tenant)
+  int32 limit = 2;                    // 限制次数
+  int32 window_seconds = 3;           // 时间窗口
+  string action = 4;                  // check, consume, reset
+}
+
+// 限流检查响应
+message RateLimitCheckResponse {
+  bool allowed = 1;
+  int32 remaining = 2;
+  int64 reset_time = 3;               // Unix timestamp
+  int32 current_count = 4;
+}
+
+// 熔断状态请求
+message CircuitBreakerRequest {
+  string service_name = 1;
+  string action = 2;                  // check, success, failure, reset
+}
+
+// 熔断状态响应
+message CircuitBreakerResponse {
+  string state = 1;                   // closed, open, half-open
+  int32 failure_count = 2;
+  int64 last_failure_time = 3;
+  int64 recovery_timeout_ms = 4;
+}
+
+// ==================== MQTT 物联网服务 (GO-04~05) ====================
+
+// MQTT 发布请求
+message MQTTPublishRequest {
+  string topic = 1;
+  bytes payload = 2;
+  int32 qos = 3;                      // 0, 1, 2
+  bool retain = 4;
+  map<string, string> properties = 5;
+}
+
+// MQTT 发布响应
+message MQTTPublishResponse {
+  bool success = 1;
+  int32 packet_id = 2;
+  string error_message = 3;
+}
+
+// MQTT 订阅请求
+message MQTTSubscribeRequest {
+  string client_id = 1;
+  repeated string topics = 2;
+  int32 qos = 3;
+}
+
+// MQTT 订阅响应
+message MQTTSubscribeResponse {
+  bool success = 1;
+  repeated int32 granted_qos = 2;
+  string error_message = 3;
+}
+
+// 设备数据上报请求
+message DeviceDataReportRequest {
+  string device_id = 1;
+  string device_type = 2;
+  int64 timestamp = 3;
+  map<string, double> metrics = 4;    // 指标数据
+  map<string, string> attributes = 5; // 属性数据
+  bytes raw_data = 6;
+}
+
+// 设备数据上报响应
+message DeviceDataReportResponse {
+  bool success = 1;
+  int32 points_written = 2;
+  int64 write_time_us = 3;
+  string error_message = 4;
+}
+
+// ==================== 时序数据服务 (GO-06) ====================
+
+// 时序写入请求
+message TimeseriesWriteRequest {
+  string table_name = 1;
+  string metric_name = 2;
+  repeated TimeseriesPoint points = 3;
+  int32 batch_size = 4;
+}
+
+// 时序数据点
+message TimeseriesPoint {
+  int64 timestamp = 1;
+  double value = 2;
+  map<string, string> tags = 3;
+  map<string, double> fields = 4;
+}
+
+// 时序写入响应
+message TimeseriesWriteResponse {
+  bool success = 1;
+  int32 points_written = 2;
+  int64 write_time_us = 3;
+  int32 throughput_points_per_sec = 4;
+  string error_message = 5;
+}
+
+// 时序查询请求
+message TimeseriesQueryRequest {
+  string table_name = 1;
+  string metric_name = 2;
+  int64 start_time = 3;
+  int64 end_time = 4;
+  map<string, string> tags = 5;
+  string aggregation = 6;
+  string interval = 7;
+  int32 limit = 8;
+}
+
+// 时序查询响应
+message TimeseriesQueryResponse {
+  repeated TimeseriesPoint points = 1;
+  int32 point_count = 2;
+  int64 query_time_us = 3;
+  bytes result_json = 4;
+}
+
+// ==================== CEP 事件处理服务 (GO-09) ====================
+
+// 事件触发请求
+message EventTriggerRequest {
+  string event_type = 1;
+  bytes event_data = 2;
+  map<string, string> context = 3;
+  int64 timestamp = 4;
+  string source = 5;
+}
+
+// 事件触发响应
+message EventTriggerResponse {
+  bool triggered = 1;
+  repeated string actions = 2;        // 触发的动作列表
+  bytes result_data = 3;
+  int64 process_time_us = 4;
+}
+
+// 规则匹配请求
+message RuleMatchRequest {
+  string event_type = 1;
+  bytes event_data = 2;
+  map<string, string> conditions = 3;
+}
+
+// 规则匹配响应
+message RuleMatchResponse {
+  repeated string matched_rules = 1;
+  repeated string actions = 2;
+  bytes evaluation_result = 3;
+}
+
+// ==================== 通知服务 (GO-10) ====================
+
+// 通知发送请求
+message NotificationSendRequest {
+  string channel = 1;                 // email, sms, webhook, push
+  repeated string recipients = 2;
+  string subject = 3;
+  string content = 4;
+  map<string, string> parameters = 5;
+  int32 priority = 6;                 // 1-5
+  int64 schedule_time = 7;            // 定时发送
+}
+
+// 通知发送响应
+message NotificationSendResponse {
+  bool success = 1;
+  repeated string sent_ids = 2;
+  repeated string failed_recipients = 3;
+  int64 send_time_us = 4;
+  string error_message = 5;
+}
+
+// ==================== 边缘计算服务 (GO-08) ====================
+
+// 边缘任务请求
+message EdgeTaskRequest {
+  string edge_id = 1;
+  string task_type = 2;
+  bytes task_data = 3;
+  int32 timeout_ms = 4;
+  map<string, string> config = 5;
+}
+
+// 边缘任务响应
+message EdgeTaskResponse {
+  bool success = 1;
+  bytes result_data = 2;
+  int64 execution_time_us = 3;
+  string edge_status = 4;
+  string error_message = 5;
+}
+
+// 边缘心跳请求
+message EdgeHeartbeatRequest {
+  string edge_id = 1;
+  string edge_type = 2;
+  string version = 3;
+  int64 timestamp = 4;
+  double cpu_usage = 5;
+  double memory_usage = 6;
+  int32 task_count = 7;
+}
+
+// 边缘心跳响应
+message EdgeHeartbeatResponse {
+  bool acknowledged = 1;
+  repeated string pending_tasks = 2;
+  map<string, string> config_updates = 3;
+}
+
+// ==================== 服务定义 ====================
+
+service GoGatewayService {
+  // API 网关
+  rpc Route(RouteRequest) returns (RouteResponse);
+  rpc CheckRateLimit(RateLimitCheckRequest) returns (RateLimitCheckResponse);
+  rpc CheckCircuitBreaker(CircuitBreakerRequest) returns (CircuitBreakerResponse);
+  
+  // MQTT 服务
+  rpc PublishMQTT(MQTTPublishRequest) returns (MQTTPublishResponse);
+  rpc SubscribeMQTT(MQTTSubscribeRequest) returns (MQTTSubscribeResponse);
+  rpc ReportDeviceData(DeviceDataReportRequest) returns (DeviceDataReportResponse);
+  
+  // 时序数据
+  rpc WriteTimeseries(TimeseriesWriteRequest) returns (TimeseriesWriteResponse);
+  rpc QueryTimeseries(TimeseriesQueryRequest) returns (TimeseriesQueryResponse);
+  
+  // CEP 事件处理
+  rpc TriggerEvent(EventTriggerRequest) returns (EventTriggerResponse);
+  rpc MatchRules(RuleMatchRequest) returns (RuleMatchResponse);
+  
+  // 通知服务
+  rpc SendNotification(NotificationSendRequest) returns (NotificationSendResponse);
+  
+  // 边缘计算
+  rpc ExecuteEdgeTask(EdgeTaskRequest) returns (EdgeTaskResponse);
+  rpc HeartbeatEdge(EdgeHeartbeatRequest) returns (EdgeHeartbeatResponse);
+}

@@ -1,0 +1,124 @@
+name: Security Scan
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    - cron: '0 0 * * 0'  # 每周扫描
+
+jobs:
+  # Rust 安全扫描
+  rust-security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+      
+      - name: Security audit
+        run: |
+          cd engines/rust-core
+          cargo install cargo-audit
+          cargo audit
+      
+      - name: Dependency check
+        run: |
+          cd engines/rust-core
+          cargo install cargo-deny
+          cargo deny check
+
+  # Java 安全扫描
+  java-security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      
+      - name: Dependency check
+        uses: dependency-check/Dependency-Check_Action@main
+        with:
+          project: 'cgbase-java'
+          path: './engines/java-biz'
+          format: 'HTML'
+          out: 'reports'
+          threshold: 7
+      
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: java-dependency-check-report
+          path: reports/
+
+  # Python 安全扫描
+  python-security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Safety check
+        run: |
+          pip install safety
+          cd engines/python-ai
+          safety check -r requirements.txt
+      
+      - name: Bandit scan
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install bandit
+          cd engines/python-ai
+          bandit -r src/ -f json -o bandit-report.json
+      
+      - name: Upload Bandit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-bandit-report
+          path: engines/python-ai/bandit-report.json
+
+  # Go 安全扫描
+  go-security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.21'
+      
+      - name: Gosec scan
+        uses: securego/gosec@master
+        with:
+          args: ./engines/go-cloud/...
+
+  # CodeQL 分析
+  codeql:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        language: [python, java, javascript]
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+      
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3

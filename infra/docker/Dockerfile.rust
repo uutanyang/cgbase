@@ -1,0 +1,106 @@
+# CGBase Rust Core Engine Dockerfile
+# Rust 多阶段构建，最小化安全镜像
+
+# ==================== 构建阶段 ====================
+FROM rust:1.75-alpine AS builder
+
+WORKDIR /build
+
+# 安装构建依赖
+RUN apk add --no-cache musl-dev make cmake
+
+# 复制 Cargo 文件 (利用缓存)
+COPY engines/rust-core/Cargo.toml engines/rust-core/Cargo.lock ./
+
+# 创建空的 src 目录用于缓存依赖
+RUN mkdir src && \
+    echo "fn main() {}" > src/main.rs && \
+    cargo build --release && \
+    rm -rf src
+
+# 复制源码
+COPY engines/rust-core/src ./src
+COPY engines/rust-core/benches ./benches
+
+# 构建
+RUN cargo build --release
+
+# ==================== 运行镜像 ====================
+FROM alpine:3.19 AS runtime
+
+WORKDIR /app
+
+# 安装必要工具
+RUN apk add --no-cache curl ca-certificates tzdata && \
+    cp /usr/share/zoneinfo/Asia/Shanghai /etc/localtime
+
+# 创建用户
+RUN addgroup -S cgbase && adduser -S cgbase -G cgbase
+
+# 复制二进制
+COPY --from=builder /build/target/release/cgbase-rust /app/
+
+# 设置权限
+RUN chown -R cgbase:cgbase /app
+
+USER cgbase
+
+# 环境变量
+ENV RUST_PORT=50051 \
+    RUST_LOG=info \
+    TZ=Asia/Shanghai
+
+# 健康检查
+HEALTHCHECK --interval=30s --timeout=10s --retries=3 \
+    CMD curl -f http://localhost:50051/health || exit 1
+
+EXPOSE 50051
+
+CMD ["/app/cgbase-rust"]
+
+# ==================== 开发镜像 ====================
+FROM rust:1.75-alpine AS development
+
+WORKDIR /app
+
+RUN apk add --no-cache musl-dev make cmake curl
+
+COPY engines/rust-core ./
+
+ENV RUST_LOG=debug \
+    TZ=Asia/Shanghai
+
+EXPOSE 50051
+
+CMD ["cargo", "run", "--release"]
+
+# ==================== 信创镜像 (鲲鹏 ARM64) ====================
+FROM rust:1.75-alpine AS builder-arm64
+
+RUN rustup target add aarch64-unknown-linux-musl
+
+WORKDIR /build
+
+RUN apk add --no-cache musl-dev make cmake
+
+COPY engines/rust-core ./
+
+RUN cargo build --release --target aarch64-unknown-linux-musl
+
+FROM alpine:3.19 AS runtime-arm64
+
+WORKDIR /app
+
+RUN apk add --no-cache curl ca-certificates && \
+    addgroup -S cgbase && adduser -S cgbase -G cgbase
+
+COPY --from=builder-arm64 /build/target/aarch64-unknown-linux-musl/release/cgbase-rust /app/
+RUN chown -R cgbase:cgbase /app
+
+USER cgbase
+
+ENV RUST_PORT=50051
+
+EXPOSE 50051
+
+CMD ["/app/cgbase-rust"]

@@ -1,0 +1,138 @@
+[package]
+name = "cgbase-rust-core"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.70"
+description = "CGBase Rust Core Engine - Security and Physical Layer"
+license = " proprietary"
+authors = ["CGBase Team"]
+repository = "https://github.com/cgbase/rust-core"
+
+[lib]
+name = "cgbase_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "cgbase-rust-server"
+path = "src/main.rs"
+
+[dependencies]
+# Core dependencies
+tokio = { version = "1.35", features = ["full"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "1.0"
+anyhow = "1.0"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# Concurrent data structures
+dashmap = "5.5"
+parking_lot = "0.12"
+
+# Async utilities
+futures = "0.3"
+async-trait = "0.1"
+
+# Database connectors (RS-01)
+sqlx = { version = "0.7", features = ["runtime-tokio", "postgres", "mysql", "sqlite"] }
+taos = { version = "0.7", optional = true }  # TDengine
+postgres = "0.19"
+mysql = "24.0"
+
+# MinIO (RS-01)
+minio = { version = "0.1", optional = true }
+
+# Cryptographic primitives
+rand = "0.8"
+num-bigint = { version = "0.4", features = ["rand"] }
+num-traits = "0.2"
+byteorder = "1.4"
+hex = "0.4"
+base64 = "0.21"
+zeroize = "1.7"  # Secure memory clearing
+
+# WASM runtime (RS-08)
+wasmtime = { version = "15.0", optional = true }
+wasmer = { version = "4.2", optional = true }
+
+# gRPC for cross-language communication
+tonic = "0.10"
+prost = "0.12"
+
+# SIMD optimization (RS-09)
+wide = "0.7"  # SIMD operations
+
+# Geo spatial (RS-09)
+geo = "0.27"
+geo-types = "0.7"
+
+# Metrics and monitoring
+prometheus = "0.13"
+metrics = "0.21"
+
+# Configuration
+config = "0.14"
+dotenvy = "0.15"
+serde_yaml = "0.9"
+
+[dev-dependencies]
+criterion = { version = "0.5", features = ["html_reports"] }
+tokio-test = "0.4"
+proptest = "1.4"
+tempfile = "3.8"
+
+[features]
+default = ["crypto", "storage", "sql-sandbox"]
+
+# Module features
+crypto = []                    # RS-05~07 国密
+storage = ["minio"]            # RS-01 多态存储
+sql-sandbox = []               # RS-04 SQL注入沙箱
+metadata = []                  # RS-02 元数据编译
+ddl = []                       # RS-03 无锁DDL
+tde = ["crypto"]               # RS-06 透明加密
+key-rotation = ["crypto"]      # RS-07 密钥轮换
+wasm-sandbox = ["wasmtime"]    # RS-08 WASM沙箱
+spatial = []                   # RS-09 空间算子
+timeseries = ["taos"]          # RS-10 时序聚合
+audit = ["crypto"]             # RS-11 链式审计
+
+# Integration features
+full = ["crypto", "storage", "sql-sandbox", "metadata", "ddl", "tde", 
+        "key-rotation", "wasm-sandbox", "spatial", "timeseries", "audit"]
+
+# WASM runtime selection
+wasm-wasmtime = ["wasmtime"]
+wasm-wasmer = ["wasmer"]
+
+# Platform features  
+simd-avx2 = []
+simd-avx512 = []
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+
+[profile.dev]
+opt-level = 0
+
+[profile.test]
+opt-level = 2
+
+[[bench]]
+name = "crypto_bench"
+harness = false
+required-features = ["crypto"]
+
+[[bench]]
+name = "sql_parser_bench"
+harness = false
+required-features = ["sql-sandbox"]
+
+[workspace]
+members = [
+    ".",
+]

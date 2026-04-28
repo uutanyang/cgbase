@@ -1,0 +1,82 @@
+# CGBase 最小化开发环境 Docker Compose
+# 仅包含核心必要服务，快速启动
+
+services:
+  # ==================== 核心数据库 ====================
+  
+  # PostgreSQL 主数据库
+  postgres:
+    image: postgres:16-alpine
+    container_name: cgbase-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: cgbase
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - cgbase-net
+
+  # Redis 缓存
+  redis:
+    image: redis:7-alpine
+    container_name: cgbase-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - cgbase-net
+
+  # ==================== Python AI 引擎 ====================
+  
+  python-ai:
+    build:
+      context: .
+      dockerfile: infra/docker/Dockerfile.python
+      target: runtime
+    container_name: cgbase-python-ai
+    restart: unless-stopped
+    environment:
+      CGBASE_AI_PORT: 8001
+      CGBASE_AI_REDIS_URL: redis://redis:6379
+      CGBASE_AI_DB_URL: postgresql://postgres:postgres@postgres:5432/cgbase
+    ports:
+      - "8001:8001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    networks:
+      - cgbase-net
+
+networks:
+  cgbase-net:
+    driver: bridge
+    name: cgbase-network
+
+volumes:
+  postgres_data:
+  redis_data:

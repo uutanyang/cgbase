@@ -1,0 +1,120 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: cgbase-java-biz
+
+  profiles:
+    active: dev
+
+  # 数据源配置
+  datasource:
+    url: jdbc:postgresql://localhost:5432/cgbase
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      idle-timeout: 30000
+      connection-timeout: 10000
+      max-lifetime: 1800000
+
+  # Redis 配置
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      database: 0
+      timeout: 3000
+
+  # Jackson 配置
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+    serialization:
+      write-dates-as-timestamps: false
+
+# MyBatis Plus 配置
+mybatis-plus:
+  mapper-locations: classpath*:mapper/**/*.xml
+  type-aliases-package: com.cgbase.*.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# gRPC 配置
+grpc:
+  server:
+    port: 9090
+
+# 流程引擎配置 (JV-02)
+flowable:
+  async-executor-activate: true
+  database-schema-update: true
+  history-level: full
+
+# 规则引擎配置 (JV-06)
+drools:
+  scan-period: 60
+  kie-session-pool-size: 10
+
+# 日志配置
+logging:
+  level:
+    root: INFO
+    com.cgbase: DEBUG
+    org.flowable: INFO
+    org.drools: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] [%X{traceId}] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] [%X{traceId}] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/cgbase.log
+    max-size: 100MB
+    max-history: 30
+
+# Actuator 配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+
+# 信创环境配置 (profile: xinchuang)
+---
+spring:
+  config:
+    activate:
+      on-profile: xinchuang
+
+  datasource:
+    # 达梦数据库 (默认)
+    url: jdbc:dm://localhost:5236/CGBASE
+    username: SYSDBA
+    password: SYSDBA
+    driver-class-name: dm.jdbc.driver.DmDriver
+
+  # 或使用人大金仓 (取消注释)
+  # datasource:
+  #   url: jdbc:kingbase8://localhost:54321/CGBASE
+  #   username: SYSTEM
+  #   password: SYSTEM
+  #   driver-class-name: com.kingbase8.Driver
+
+logging:
+  level:
+    root: INFO
+    com.cgbase: DEBUG

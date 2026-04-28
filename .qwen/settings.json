@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir *)",
+      "Bash(rm *)",
+      "Bash(go *)",
+      "Bash(./bin/gateway *)",
+      "Bash(cargo build)",
+      "Bash(cargo check)",
+      "Bash(chmod *)",
+      "Bash(docker-compose *)",
+      "Bash(cargo check *)",
+      "Bash(docker ps *)",
+      "Bash(git status *)",
+      "Bash(mv *)",
+      "Bash(ruff *)",
+      "Bash(python *)",
+      "Bash(python3 *)",
+      "Bash(cargo test *)",
+      "Bash(ls *)",
+      "Bash(sed *)"
+    ]
+  },
+  "$version": 3
+}

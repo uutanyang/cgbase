@@ -1,0 +1,80 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: []
+
+rule_files: []
+
+scrape_configs:
+  # Prometheus 自身
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Python AI 引擎
+  - job_name: 'python-ai'
+    static_configs:
+      - targets: ['python-ai:8001']
+    metrics_path: /metrics
+
+  # Java 业务引擎
+  - job_name: 'java-biz'
+    static_configs:
+      - targets: ['java-biz:8080']
+    metrics_path: /actuator/prometheus
+
+  # Go 网关
+  - job_name: 'go-gateway'
+    static_configs:
+      - targets: ['go-gateway:9000']
+    metrics_path: /metrics
+
+  # Rust 核心
+  - job_name: 'rust-core'
+    static_configs:
+      - targets: ['rust-core:50051']
+
+  # Triton
+  - job_name: 'triton'
+    static_configs:
+      - targets: ['triton:8002']
+    metrics_path: /metrics
+
+  # PostgreSQL
+  - job_name: 'postgres'
+    static_configs:
+      - targets: ['postgres:5432']
+
+  # Redis
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['redis:6379']
+
+  # Kafka
+  - job_name: 'kafka'
+    static_configs:
+      - targets: ['kafka:9092']
+
+  # Milvus
+  - job_name: 'milvus'
+    static_configs:
+      - targets: ['milvus:9091']
+
+  # TDengine
+  - job_name: 'tdengine'
+    static_configs:
+      - targets: ['tdengine:6041']
+
+  # Node Exporter (系统指标)
+  - job_name: 'node'
+    static_configs:
+      - targets: ['node-exporter:9100']
+
+  # cAdvisor (容器指标)
+  - job_name: 'cadvisor'
+    static_configs:
+      - targets: ['cadvisor:8080']

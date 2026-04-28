@@ -1,0 +1,140 @@
+version: '3.8'
+
+services:
+  # Rust 核心引擎
+  rust-core:
+    build:
+      context: ./engines/rust-core
+      dockerfile: ../infra/docker/Dockerfile.rust
+    ports:
+      - "9092:9092"
+    environment:
+      - RUST_LOG=info
+    networks:
+      - cgbase-net
+
+  # Java 业务引擎
+  java-biz:
+    build:
+      context: ./engines/java-biz
+      dockerfile: ../infra/docker/Dockerfile.java
+    ports:
+      - "9090:9090"
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - JAVA_OPTS=-Xms256m -Xmx512m
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - cgbase-net
+
+  # Go 云原生引擎
+  go-cloud:
+    build:
+      context: ./engines/go-cloud
+      dockerfile: ../infra/docker/Dockerfile.go
+    ports:
+      - "8080:8080"
+      - "1883:1883"  # MQTT
+    environment:
+      - GO_ENV=dev
+    depends_on:
+      - redis
+      - tdengine
+    networks:
+      - cgbase-net
+
+  # Python AI 引擎
+  python-ai:
+    build:
+      context: ./engines/python-ai
+      dockerfile: ../infra/docker/Dockerfile.python
+    ports:
+      - "9091:9091"
+    environment:
+      - PYTHON_ENV=dev
+      - NVIDIA_VISIBLE_DEVICES=all
+    volumes:
+      - ./engines/python-ai/models:/app/models
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    networks:
+      - cgbase-net
+
+  # TypeScript 前端
+  ts-web:
+    build:
+      context: ./engines/ts-web
+      dockerfile: ../infra/docker/Dockerfile.ts
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+    networks:
+      - cgbase-net
+
+  # PostgreSQL 数据库
+  postgres:
+    image: postgres:15
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=cgbase
+      - POSTGRES_PASSWORD=cgbase123
+      - POSTGRES_DB=cgbase
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - cgbase-net
+
+  # Redis 缓存
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - cgbase-net
+
+  # TDengine 时序数据库
+  tdengine:
+    image: tdengine/tdengine:3.0
+    ports:
+      - "6030:6030"
+      - "6041:6041"
+    volumes:
+      - tdengine-data:/var/lib/taos
+    networks:
+      - cgbase-net
+
+  # MinIO 对象存储
+  minio:
+    image: minio/minio:latest
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      - MINIO_ROOT_USER=cgbase
+      - MINIO_ROOT_PASSWORD=cgbase123
+    volumes:
+      - minio-data:/data
+    command: server /data --console-address ":9001"
+    networks:
+      - cgbase-net
+
+networks:
+  cgbase-net:
+    driver: bridge
+
+volumes:
+  postgres-data:
+  redis-data:
+  tdengine-data:
+  minio-data:

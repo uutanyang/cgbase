@@ -1,0 +1,216 @@
+syntax = "proto3";
+
+package cgbase.rust_python;
+
+option python_package = "cgbase_proto.rust_python";
+option rust_package = "cgbase_proto::rust_python";
+
+// ==================== AI 模型推理接口 ====================
+
+// 模型推理请求
+message ModelInferenceRequest {
+  string model_name = 1;
+  string model_version = 2;
+  bytes input_data = 3;
+  map<string, bytes> inputs = 4;      // 多输入支持
+  int32 timeout_ms = 5;
+  bool use_gpu = 6;
+  int32 gpu_device_id = 7;
+}
+
+// 模型推理响应
+message ModelInferenceResponse {
+  bytes output_data = 1;
+  map<string, bytes> outputs = 2;     // 多输出支持
+  int64 inference_time_us = 3;
+  float confidence = 4;
+  string error_message = 5;
+}
+
+// ==================== 遥感处理接口 ====================
+
+// 影像处理请求
+message ImageProcessRequest {
+  string image_path = 1;
+  string operation = 2;               // preprocess, detect, classify
+  bytes image_data = 3;
+  map<string, string> options = 4;
+  int32 timeout_ms = 5;
+}
+
+// 影像处理响应
+message ImageProcessResponse {
+  bytes result_data = 1;
+  bytes result_geojson = 2;           // GeoJSON 结果
+  int64 process_time_us = 3;
+  string error_message = 4;
+}
+
+// 变化检测请求
+message ChangeDetectRequest {
+  bytes image_before = 1;
+  bytes image_after = 2;
+  string detection_type = 3;          // building, farmland, water
+  float threshold = 4;
+  string model_name = 5;
+}
+
+// 变化检测响应
+message ChangeDetectResponse {
+  bytes features_geojson = 1;
+  int32 feature_count = 2;
+  float total_area_sqm = 3;
+  bytes change_map = 4;               // 变化图二进制
+  int64 detection_time_us = 5;
+}
+
+// ==================== 空间计算接口 ====================
+
+// 空间分析请求
+message SpatialAnalysisRequest {
+  bytes geometry = 1;                 // GeoJSON geometry
+  string analysis_type = 2;           // area, distance, buffer, intersect
+  bytes other_geometry = 3;           // 第二个几何对象
+  double buffer_distance = 4;
+  string crs = 5;                     // EPSG:4326
+}
+
+// 空间分析响应
+message SpatialAnalysisResponse {
+  double result_value = 1;
+  bytes result_geometry = 2;
+  int64 compute_time_us = 3;
+}
+
+// ==================== 碳核算接口 ====================
+
+// 碳核算请求
+message CarbonCalculateRequest {
+  string standard = 1;                // GB_T_2589, ISO_14064, PAS_2050
+  bytes consumption_data = 2;         // JSON 格式能耗数据
+  string region = 3;
+  int32 year = 4;
+  string industry = 5;
+}
+
+// 碳核算响应
+message CarbonCalculateResponse {
+  double total_emission_tco2e = 1;
+  double scope_1_emission = 2;
+  double scope_2_emission = 3;
+  double scope_3_emission = 4;
+  bytes details_json = 5;
+  int64 calculate_time_us = 6;
+}
+
+// 因子匹配请求
+message FactorMatchRequest {
+  string energy_type = 1;
+  string scope = 2;                   // scope_1, scope_2, scope_3
+  string region = 3;
+  int32 year = 4;
+  string industry = 5;
+}
+
+// 因子匹配响应
+message FactorMatchResponse {
+  string factor_id = 1;
+  double factor_value = 2;
+  string factor_unit = 3;
+  string standard = 4;
+  float uncertainty = 5;
+}
+
+// ==================== 国密加密接口 ====================
+
+// 数据加密请求
+message DataEncryptRequest {
+  bytes plaintext = 1;
+  string algorithm = 2;               // SM2, SM4, SM4_GCM
+  string key_id = 3;
+  bytes context = 4;                  // 加密上下文
+}
+
+// 数据加密响应
+message DataEncryptResponse {
+  bytes ciphertext = 1;
+  bytes iv = 2;                       // IV for SM4
+  int64 encrypt_time_us = 3;
+}
+
+// 数据解密请求
+message DataDecryptRequest {
+  bytes ciphertext = 1;
+  string algorithm = 2;
+  string key_id = 3;
+  bytes iv = 4;
+}
+
+// 数据解密响应
+message DataDecryptResponse {
+  bytes plaintext = 1;
+  int64 decrypt_time_us = 2;
+  string error_message = 3;
+}
+
+// ==================== 安全执行接口 ====================
+
+// 安全公式执行请求
+message SafeFormulaRequest {
+  string expression = 1;
+  map<string, double> variables = 2;
+  int32 timeout_ms = 3;
+  int32 max_iterations = 4;
+}
+
+// 安全公式执行响应
+message SafeFormulaResponse {
+  double result = 1;
+  bool success = 2;
+  string ast_dump = 3;
+  int64 execution_time_us = 4;
+  string error_message = 5;
+}
+
+// WASM AI 函数执行请求
+message WASMAIFunctionRequest {
+  bytes wasm_binary = 1;
+  string function_name = 2;
+  bytes arguments = 3;
+  int32 timeout_ms = 4;
+  bool validate_permissions = 5;
+}
+
+// WASM AI 函数执行响应
+message WASMAIFunctionResponse {
+  bytes result = 1;
+  bool valid = 2;
+  int64 execution_time_us = 3;
+  string error_message = 4;
+}
+
+// ==================== 服务定义 ====================
+
+service RustPythonBridge {
+  // AI 模型推理
+  rpc InferModel(ModelInferenceRequest) returns (ModelInferenceResponse);
+  
+  // 遥感处理
+  rpc ProcessImage(ImageProcessRequest) returns (ImageProcessResponse);
+  rpc DetectChanges(ChangeDetectRequest) returns (ChangeDetectResponse);
+  
+  // 空间计算
+  rpc AnalyzeSpatial(SpatialAnalysisRequest) returns (SpatialAnalysisResponse);
+  
+  // 碳核算
+  rpc CalculateCarbon(CarbonCalculateRequest) returns (CarbonCalculateResponse);
+  rpc MatchFactor(FactorMatchRequest) returns (FactorMatchResponse);
+  
+  // 国密加密
+  rpc EncryptData(DataEncryptRequest) returns (DataEncryptResponse);
+  rpc DecryptData(DataDecryptRequest) returns (DataDecryptResponse);
+  
+  // 安全执行
+  rpc ExecuteFormulaSafe(SafeFormulaRequest) returns (SafeFormulaResponse);
+  rpc ExecuteWASMAIFunction(WASMAIFunctionRequest) returns (WASMAIFunctionResponse);
+}

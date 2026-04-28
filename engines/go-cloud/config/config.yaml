@@ -1,0 +1,94 @@
+app:
+  name: go-cloud
+  version: 1.0.0
+  env: dev
+
+server:
+  host: 0.0.0.0
+  port: 8080
+  mode: debug
+  read_timeout: 30
+  write_timeout: 30
+
+database:
+  type: postgres
+  host: localhost
+  port: 5432
+  user: cgbase
+  password: cgbase123
+  database: cgbase
+  ssl_mode: disable
+  max_conns: 20
+  min_conns: 5
+
+redis:
+  host: localhost
+  port: 6379
+  password: ""
+  db: 0
+  pool_size: 10
+
+mqtt:
+  broker: localhost
+  port: 1883
+  client_id: go-cloud-client
+  username: ""
+  password: ""
+
+log:
+  level: debug
+  format: text
+  output: stdout
+  file_path: logs/go-cloud.log
+  max_size: 100
+  max_backups: 3
+  max_age: 7
+  compress: true
+
+tracing:
+  enabled: false
+  service: go-cloud
+  endpoint: localhost:4317
+  sampler: 1.0
+
+# 网关配置
+gateway:
+  routes:
+    - path: /api/v1/java/*
+      target: java-biz:8080
+      protocol: grpc
+    - path: /api/v1/python/*
+      target: python-ai:8080
+      protocol: grpc
+    - path: /api/v1/ts/*
+      target: ts-web:3000
+      protocol: http
+  jwt:
+    secret: your-jwt-secret-key
+    expire: 3600
+    refresh_expire: 86400
+  rate_limit:
+    enabled: true
+    default_rate: 1000
+    burst: 100
+
+# 限流配置
+ratelimit:
+  algorithms:
+    - token_bucket
+    - sliding_window
+  dimensions:
+    - user
+    - ip
+    - api
+    - tenant
+  default_limit: 100
+  default_window: 60s
+
+# 熔断配置
+circuit_breaker:
+  enabled: true
+  failure_threshold: 5
+  success_threshold: 2
+  timeout: 30s
+  half_open_requests: 3

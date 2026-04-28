@@ -1,0 +1,298 @@
+syntax = "proto3";
+
+package cgbase.rust_java;
+
+option java_package = "com.cgbase.proto.rust";
+option java_multiple_files = true;
+option rust_package = "cgbase_proto::rust_java";
+
+// ==================== 存储服务 (RS-01) ====================
+
+// 存储路由请求
+message StorageRouteRequest {
+  string table_name = 1;
+  string operation = 2;         // read, write, delete
+  string key = 3;
+  bytes payload = 4;
+  map<string, string> options = 5;
+}
+
+// 存储路由响应
+message StorageRouteResponse {
+  int32 status_code = 1;
+  bytes payload = 2;
+  string storage_type = 3;      // postgres, milvus, tdengine, neo4j
+  int64 latency_us = 4;
+  string error_message = 5;
+}
+
+// ==================== 元数据服务 (RS-02) ====================
+
+// 元数据编译请求
+message MetadataCompileRequest {
+  string schema_json = 1;
+  string table_name = 2;
+  bool validate_only = 3;
+}
+
+// 元数据编译响应
+message MetadataCompileResponse {
+  int32 status_code = 1;
+  string compiled_ddl = 2;
+  bytes validation_result = 3;
+  string error_message = 4;
+}
+
+// ==================== DDL 服务 (RS-03) ====================
+
+// DDL 执行请求
+message DDLExecuteRequest {
+  string ddl_sql = 1;
+  string table_name = 2;
+  bool online = 3;              // 是否在线 DDL
+  int32 timeout_ms = 4;
+}
+
+// DDL 执行响应
+message DDLExecuteResponse {
+  int32 status_code = 1;
+  bool success = 2;
+  int64 duration_ms = 3;
+  string error_message = 4;
+}
+
+// ==================== SQL 沙箱服务 (RS-04) ====================
+
+// SQL 安全执行请求
+message SQLSafeExecuteRequest {
+  string sql = 1;
+  map<string, bytes> parameters = 2;
+  int32 timeout_ms = 3;
+  bool read_only = 4;
+}
+
+// SQL 安全执行响应
+message SQLSafeExecuteResponse {
+  int32 status_code = 1;
+  bytes result_json = 2;
+  int32 rows_affected = 3;
+  int64 execution_time_us = 4;
+  string error_message = 5;
+}
+
+// ==================== 国密服务 (RS-05~07) ====================
+
+// SM2 加密请求
+message SM2EncryptRequest {
+  bytes plaintext = 1;
+  string key_id = 2;
+  string context = 3;
+}
+
+// SM2 加密响应
+message SM2EncryptResponse {
+  bytes ciphertext = 1;
+  string algorithm = 2;         // SM2, SM4
+  int64 encryption_time_us = 3;
+}
+
+// SM2 解密请求
+message SM2DecryptRequest {
+  bytes ciphertext = 1;
+  string key_id = 2;
+}
+
+// SM2 解密响应
+message SM2DecryptResponse {
+  bytes plaintext = 1;
+  int64 decryption_time_us = 2;
+  string error_message = 3;
+}
+
+// SM3 哈希请求
+message SM3HashRequest {
+  bytes data = 1;
+  bool chain_mode = 2;          // 链式哈希模式
+}
+
+// SM3 哈希响应
+message SM3HashResponse {
+  string hash_hex = 1;
+  int64 hash_time_us = 2;
+}
+
+// SM4 加密请求
+message SM4EncryptRequest {
+  bytes plaintext = 1;
+  string key_id = 2;
+  bytes iv = 3;                 // 16字节 IV
+  string mode = 4;              // CBC, ECB, GCM
+}
+
+// SM4 加密响应
+message SM4EncryptResponse {
+  bytes ciphertext = 1;
+  bytes iv = 2;
+  int64 encryption_time_us = 3;
+}
+
+// 密钥轮换请求 (RS-07)
+message KeyRotationRequest {
+  string key_id = 1;
+  string rotation_type = 2;     // automatic, manual
+  int64 rotation_period_days = 3;
+}
+
+// 密钥轮换响应
+message KeyRotationResponse {
+  string new_key_id = 1;
+  string old_key_id = 2;
+  int64 rotation_time = 3;      // Unix timestamp
+  bool success = 4;
+}
+
+// ==================== WASM 沙箱服务 (RS-08) ====================
+
+// WASM 执行请求
+message WASMExecuteRequest {
+  bytes wasm_binary = 1;
+  string function_name = 2;
+  bytes arguments = 3;
+  int32 timeout_ms = 4;
+  int32 max_memory_mb = 5;
+}
+
+// WASM 执行响应
+message WASMExecuteResponse {
+  bytes result = 1;
+  int32 status_code = 2;
+  int64 execution_time_us = 3;
+  string error_message = 4;
+}
+
+// ==================== 空间算子服务 (RS-09) ====================
+
+// 空间查询请求
+message SpatialQueryRequest {
+  string query_type = 1;        // bbox, polygon, nearest, within
+  bytes geometry = 2;           // GeoJSON bytes
+  string table_name = 3;
+  int32 limit = 4;
+  double tolerance = 5;
+}
+
+// 空间查询响应
+message SpatialQueryResponse {
+  bytes results_geojson = 1;
+  int32 feature_count = 2;
+  int64 query_time_us = 3;
+  double area_sqm = 4;
+}
+
+// 空间计算请求
+message SpatialComputeRequest {
+  string operation = 1;         // area, distance, centroid, buffer
+  bytes geometry_a = 2;
+  bytes geometry_b = 3;
+  double buffer_distance = 4;
+}
+
+// 空间计算响应
+message SpatialComputeResponse {
+  double result_value = 1;
+  bytes result_geometry = 2;
+  int64 compute_time_us = 3;
+}
+
+// ==================== 时序算子服务 (RS-10) ====================
+
+// 时序聚合请求
+message TimeseriesAggregateRequest {
+  string table_name = 1;
+  string metric_name = 2;
+  string aggregation = 3;       // sum, avg, max, min, count
+  int64 start_time = 4;         // Unix timestamp
+  int64 end_time = 5;
+  string interval = 6;          // 1m, 5m, 1h, 1d
+  map<string, string> filters = 7;
+}
+
+// 时序聚合响应
+message TimeseriesAggregateResponse {
+  bytes result_json = 1;        // JSON array of results
+  int32 point_count = 2;
+  int64 query_time_us = 3;
+  bytes vector_result = 4;      // SIMD vectorized result
+}
+
+// ==================== 审计服务 (RS-11) ====================
+
+// 审计记录请求
+message AuditRecordRequest {
+  string event_type = 1;
+  string user_id = 2;
+  string operation = 3;
+  bytes payload = 4;
+  string ip_address = 5;
+  int64 timestamp = 6;
+}
+
+// 审计记录响应
+message AuditRecordResponse {
+  string audit_id = 1;
+  string sm3_hash = 2;          // SM3 链式哈希
+  string prev_hash = 3;
+  bool success = 4;
+}
+
+// 审计验证请求
+message AuditVerifyRequest {
+  string audit_id = 1;
+  int64 start_timestamp = 2;
+  int64 end_timestamp = 3;
+}
+
+// 审计验证响应
+message AuditVerifyResponse {
+  bool valid = 1;
+  int32 record_count = 2;
+  string chain_root_hash = 3;
+  bytes verification_report = 4;
+}
+
+// ==================== 服务定义 ====================
+
+service RustCoreService {
+  // 存储服务
+  rpc RouteStorage(StorageRouteRequest) returns (StorageRouteResponse);
+  
+  // 元数据服务
+  rpc CompileMetadata(MetadataCompileRequest) returns (MetadataCompileResponse);
+  
+  // DDL 服务
+  rpc ExecuteDDL(DDLExecuteRequest) returns (DDLExecuteResponse);
+  
+  // SQL 沙箱
+  rpc ExecuteSQLSafe(SQLSafeExecuteRequest) returns (SQLSafeExecuteResponse);
+  
+  // 国密服务
+  rpc SM2Encrypt(SM2EncryptRequest) returns (SM2EncryptResponse);
+  rpc SM2Decrypt(SM2DecryptRequest) returns (SM2DecryptResponse);
+  rpc SM3Hash(SM3HashRequest) returns (SM3HashResponse);
+  rpc SM4Encrypt(SM4EncryptRequest) returns (SM4EncryptResponse);
+  rpc RotateKey(KeyRotationRequest) returns (KeyRotationResponse);
+  
+  // WASM 沙箱
+  rpc ExecuteWASM(WASMExecuteRequest) returns (WASMExecuteResponse);
+  
+  // 空间算子
+  rpc QuerySpatial(SpatialQueryRequest) returns (SpatialQueryResponse);
+  rpc ComputeSpatial(SpatialComputeRequest) returns (SpatialComputeResponse);
+  
+  // 时序算子
+  rpc AggregateTimeseries(TimeseriesAggregateRequest) returns (TimeseriesAggregateResponse);
+  
+  // 审计服务
+  rpc RecordAudit(AuditRecordRequest) returns (AuditRecordResponse);
+  rpc VerifyAudit(AuditVerifyRequest) returns (AuditVerifyResponse);
+}

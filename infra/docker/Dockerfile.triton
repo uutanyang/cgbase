@@ -1,0 +1,38 @@
+# Triton Inference Server Dockerfile
+# GPU 模型推理服务
+
+FROM nvcr.io/nvidia/tritonserver:24.01-py3 AS base
+
+WORKDIR /models
+
+# 复制模型配置
+COPY engines/python-ai/models ./models
+
+# 环境变量
+ENV TRITON_SERVER_PORT=8000 \
+    TRITON_SERVER_GRPC_PORT=8001 \
+    TRITON_SERVER_METRICS_PORT=8002
+
+EXPOSE 8000 8001 8002
+
+# 健康检查
+HEALTHCHECK --interval=30s --timeout=10s --retries=3 \
+    CMD curl -f http://localhost:8000/v2/health/live || exit 1
+
+CMD ["tritonserver", "--model-repository=/models", "--log-verbose=1"]
+
+# ==================== CPU 版本 ====================
+FROM python:3.11-slim AS triton-cpu
+
+WORKDIR /models
+
+RUN pip install --no-cache-dir tritonclient[all]
+
+COPY engines/python-ai/models ./models
+
+ENV TRITON_SERVER_PORT=8000
+
+EXPOSE 8000
+
+# 模拟 Triton 服务 (CPU)
+CMD ["python", "-m", "tritonclient.utils.mock_server", "--port=8000"]

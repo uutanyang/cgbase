@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant App as 前端 Next.js
+    participant GoWS as Go WebSocket 网关
+    participant Redis as Redis Pub/Sub
+    participant Java as Java 业务微服务
+    participant Python as Python AI
+
+    App->>GoWS: 建立 WebSocket 连接并订阅主题 (如: city_carbon)
+
+    Note over Java,Redis: 业务变更发生
+    Java->>Redis: 发布消息 (PUBLISH city_carbon, 新碳排放数据)
+    Redis-->>GoWS: 转发消息
+    GoWS-->>App: 推送增量 JSON 到前端
+    App->>App: React 状态更新 (Zustand) 重绘局部柱状图
+
+    Note over Python,Redis: AI 分析完成
+    Python->>Redis: 发布消息 (PUBLISH alert_channel, 预警信息)
+    Redis-->>GoWS: 转发消息
+    GoWS-->>App: 推送弹窗告警
