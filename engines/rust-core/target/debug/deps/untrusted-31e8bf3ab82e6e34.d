@@ -1,0 +1,10 @@
+/Users/yangtanfang/project/2026/CGBase/engines/rust-core/target/debug/deps/untrusted-31e8bf3ab82e6e34.d: /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/untrusted-0.9.0/src/lib.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/untrusted-0.9.0/src/input.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/untrusted-0.9.0/src/no_panic.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/untrusted-0.9.0/src/reader.rs
+
+/Users/yangtanfang/project/2026/CGBase/engines/rust-core/target/debug/deps/libuntrusted-31e8bf3ab82e6e34.rlib: /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/untrusted-0.9.0/src/lib.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/untrusted-0.9.0/src/input.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/untrusted-0.9.0/src/no_panic.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/untrusted-0.9.0/src/reader.rs
+
+/Users/yangtanfang/project/2026/CGBase/engines/rust-core/target/debug/deps/libuntrusted-31e8bf3ab82e6e34.rmeta: /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/untrusted-0.9.0/src/lib.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/untrusted-0.9.0/src/input.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/untrusted-0.9.0/src/no_panic.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/untrusted-0.9.0/src/reader.rs
+
+/Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/untrusted-0.9.0/src/lib.rs:
+/Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/untrusted-0.9.0/src/input.rs:
+/Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/untrusted-0.9.0/src/no_panic.rs:
+/Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/untrusted-0.9.0/src/reader.rs:

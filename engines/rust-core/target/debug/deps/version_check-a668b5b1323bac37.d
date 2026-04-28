@@ -1,0 +1,10 @@
+/Users/yangtanfang/project/2026/CGBase/engines/rust-core/target/debug/deps/version_check-a668b5b1323bac37.d: /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/version_check-0.9.5/src/lib.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/version_check-0.9.5/src/version.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/version_check-0.9.5/src/channel.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/version_check-0.9.5/src/date.rs
+
+/Users/yangtanfang/project/2026/CGBase/engines/rust-core/target/debug/deps/libversion_check-a668b5b1323bac37.rlib: /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/version_check-0.9.5/src/lib.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/version_check-0.9.5/src/version.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/version_check-0.9.5/src/channel.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/version_check-0.9.5/src/date.rs
+
+/Users/yangtanfang/project/2026/CGBase/engines/rust-core/target/debug/deps/libversion_check-a668b5b1323bac37.rmeta: /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/version_check-0.9.5/src/lib.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/version_check-0.9.5/src/version.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/version_check-0.9.5/src/channel.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/version_check-0.9.5/src/date.rs
+
+/Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/version_check-0.9.5/src/lib.rs:
+/Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/version_check-0.9.5/src/version.rs:
+/Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/version_check-0.9.5/src/channel.rs:
+/Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/version_check-0.9.5/src/date.rs:

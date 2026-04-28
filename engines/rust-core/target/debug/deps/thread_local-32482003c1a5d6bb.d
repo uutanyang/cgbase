@@ -1,0 +1,10 @@
+/Users/yangtanfang/project/2026/CGBase/engines/rust-core/target/debug/deps/thread_local-32482003c1a5d6bb.d: /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/thread_local-1.1.9/src/lib.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/thread_local-1.1.9/src/cached.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/thread_local-1.1.9/src/thread_id.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/thread_local-1.1.9/src/unreachable.rs
+
+/Users/yangtanfang/project/2026/CGBase/engines/rust-core/target/debug/deps/libthread_local-32482003c1a5d6bb.rlib: /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/thread_local-1.1.9/src/lib.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/thread_local-1.1.9/src/cached.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/thread_local-1.1.9/src/thread_id.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/thread_local-1.1.9/src/unreachable.rs
+
+/Users/yangtanfang/project/2026/CGBase/engines/rust-core/target/debug/deps/libthread_local-32482003c1a5d6bb.rmeta: /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/thread_local-1.1.9/src/lib.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/thread_local-1.1.9/src/cached.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/thread_local-1.1.9/src/thread_id.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/thread_local-1.1.9/src/unreachable.rs
+
+/Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/thread_local-1.1.9/src/lib.rs:
+/Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/thread_local-1.1.9/src/cached.rs:
+/Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/thread_local-1.1.9/src/thread_id.rs:
+/Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/thread_local-1.1.9/src/unreachable.rs:

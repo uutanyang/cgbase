@@ -1,0 +1,10 @@
+/Users/yangtanfang/project/2026/CGBase/engines/rust-core/target/debug/deps/icu_normalizer-46e1664502909fc8.d: /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/icu_normalizer-2.2.0/src/lib.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/icu_normalizer-2.2.0/src/properties.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/icu_normalizer-2.2.0/src/provider.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/icu_normalizer-2.2.0/src/uts46.rs
+
+/Users/yangtanfang/project/2026/CGBase/engines/rust-core/target/debug/deps/libicu_normalizer-46e1664502909fc8.rlib: /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/icu_normalizer-2.2.0/src/lib.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/icu_normalizer-2.2.0/src/properties.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/icu_normalizer-2.2.0/src/provider.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/icu_normalizer-2.2.0/src/uts46.rs
+
+/Users/yangtanfang/project/2026/CGBase/engines/rust-core/target/debug/deps/libicu_normalizer-46e1664502909fc8.rmeta: /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/icu_normalizer-2.2.0/src/lib.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/icu_normalizer-2.2.0/src/properties.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/icu_normalizer-2.2.0/src/provider.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/icu_normalizer-2.2.0/src/uts46.rs
+
+/Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/icu_normalizer-2.2.0/src/lib.rs:
+/Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/icu_normalizer-2.2.0/src/properties.rs:
+/Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/icu_normalizer-2.2.0/src/provider.rs:
+/Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/icu_normalizer-2.2.0/src/uts46.rs:

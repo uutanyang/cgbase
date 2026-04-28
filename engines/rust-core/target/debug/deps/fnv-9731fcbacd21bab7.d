@@ -1,0 +1,7 @@
+/Users/yangtanfang/project/2026/CGBase/engines/rust-core/target/debug/deps/fnv-9731fcbacd21bab7.d: /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/fnv-1.0.7/lib.rs
+
+/Users/yangtanfang/project/2026/CGBase/engines/rust-core/target/debug/deps/libfnv-9731fcbacd21bab7.rlib: /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/fnv-1.0.7/lib.rs
+
+/Users/yangtanfang/project/2026/CGBase/engines/rust-core/target/debug/deps/libfnv-9731fcbacd21bab7.rmeta: /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/fnv-1.0.7/lib.rs
+
+/Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/fnv-1.0.7/lib.rs:

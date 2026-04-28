@@ -1,0 +1,9 @@
+/Users/yangtanfang/project/2026/CGBase/engines/rust-core/target/debug/deps/futures_macro-aca11f3578a8e35f.d: /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/futures-macro-0.3.32/src/lib.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/futures-macro-0.3.32/src/executor.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/futures-macro-0.3.32/src/join.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/futures-macro-0.3.32/src/select.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/futures-macro-0.3.32/src/stream_select.rs
+
+/Users/yangtanfang/project/2026/CGBase/engines/rust-core/target/debug/deps/libfutures_macro-aca11f3578a8e35f.dylib: /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/futures-macro-0.3.32/src/lib.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/futures-macro-0.3.32/src/executor.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/futures-macro-0.3.32/src/join.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/futures-macro-0.3.32/src/select.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/futures-macro-0.3.32/src/stream_select.rs
+
+/Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/futures-macro-0.3.32/src/lib.rs:
+/Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/futures-macro-0.3.32/src/executor.rs:
+/Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/futures-macro-0.3.32/src/join.rs:
+/Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/futures-macro-0.3.32/src/select.rs:
+/Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/futures-macro-0.3.32/src/stream_select.rs:

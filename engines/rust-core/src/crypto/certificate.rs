@@ -7,7 +7,7 @@
 
 use crate::error::{Error, Result};
 use crate::crypto::{Sm2, Sm2PublicKey, Sm2Signature, Sm3};
-use std::fmt;
+use base64::{Engine as _, engine::general_purpose};
 
 /// SM2 证书
 #[derive(Debug, Clone)]
@@ -125,7 +125,10 @@ impl Sm2Certificate {
             not_after: 0,
             subject: CertificateSubject::new(),
             public_key: Sm2::generate_keypair()?.public_key().clone(),
-            signature: Sm2::generate_keypair()?.sign(&der_data[..32])?,
+            signature: {
+                let kp = Sm2::generate_keypair()?;
+                Sm2::with_keypair(kp).sign(&der_data[..32])?
+            },
             raw_data: der_data.to_vec(),
         })
     }
@@ -151,7 +154,7 @@ impl Sm2Certificate {
             .collect::<String>();
         
         // 解码 Base64
-        let der_data = base64::decode(&base64_content)
+        let der_data = general_purpose::STANDARD.decode(&base64_content)
             .map_err(|_| Error::Sm2KeyGeneration("Base64 解码失败".into()))?;
         
         Self::from_der(&der_data)
@@ -217,7 +220,7 @@ impl Sm2Certificate {
     
     /// 导出为 PEM 格式
     pub fn to_pem(&self) -> String {
-        let base64_content = base64::encode(&self.raw_data);
+        let base64_content = general_purpose::STANDARD.encode(&self.raw_data);
         
         format!(
             "-----BEGIN CERTIFICATE-----\n{}\n-----END CERTIFICATE-----",
@@ -285,7 +288,8 @@ impl CertificateChain {
         }
         
         // 验证根证书（自签名）
-        let root_cert = self.root_certificate()?;
+        let root_cert = self.root_certificate()
+            .ok_or_else(|| Error::Sm2Verification("缺少根证书".into()))?;
         
         // 根证书应该是自签名的
         // 简化实现
@@ -382,7 +386,10 @@ impl CertificateRevocationList {
             this_update: 0,
             next_update: 0,
             revoked_certificates: Vec::new(),
-            signature: Sm2::generate_keypair()?.sign(&der_data[..32])?,
+            signature: {
+                let kp = Sm2::generate_keypair()?;
+                Sm2::with_keypair(kp).sign(&der_data[..32])?
+            },
         })
     }
     

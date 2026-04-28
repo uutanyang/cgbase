@@ -50,7 +50,7 @@ num-traits = "0.2"
 byteorder = "1.4"
 hex = "0.4"
 base64 = "0.21"
-zeroize = "1.7"  # Secure memory clearing
+zeroize = { version = "1.7", features = ["derive"] }  # Secure memory clearing
 
 # WASM runtime (RS-08)
 wasmtime = { version = "15.0", optional = true }

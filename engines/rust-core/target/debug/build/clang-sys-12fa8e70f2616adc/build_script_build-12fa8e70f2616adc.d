@@ -1,0 +1,9 @@
+/Users/yangtanfang/project/2026/CGBase/engines/rust-core/target/debug/build/clang-sys-12fa8e70f2616adc/build_script_build-12fa8e70f2616adc.d: /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/clang-sys-1.8.1/build.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/clang-sys-1.8.1/build/macros.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/clang-sys-1.8.1/build/common.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/clang-sys-1.8.1/build/dynamic.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/clang-sys-1.8.1/build/static.rs
+
+/Users/yangtanfang/project/2026/CGBase/engines/rust-core/target/debug/build/clang-sys-12fa8e70f2616adc/build_script_build-12fa8e70f2616adc: /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/clang-sys-1.8.1/build.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/clang-sys-1.8.1/build/macros.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/clang-sys-1.8.1/build/common.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/clang-sys-1.8.1/build/dynamic.rs /Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/clang-sys-1.8.1/build/static.rs
+
+/Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/clang-sys-1.8.1/build.rs:
+/Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/clang-sys-1.8.1/build/macros.rs:
+/Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/clang-sys-1.8.1/build/common.rs:
+/Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/clang-sys-1.8.1/build/dynamic.rs:
+/Users/yangtanfang/.cargo/registry/src/mirrors.ustc.edu.cn-5857e57f01837ef8/clang-sys-1.8.1/build/static.rs:

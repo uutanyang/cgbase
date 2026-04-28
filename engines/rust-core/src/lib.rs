@@ -100,11 +100,11 @@ pub const BUILD_INFO: &str = concat!(
 );
 
 /// 初始化函数
-pub fn init() -> anyhow::Result<()> {
+pub fn init() -> error::Result<()> {
     tracing_subscriber::fmt()
         .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
         .init();
-    
+
     tracing::info!("CGBase Rust Core Engine initialized: {}", BUILD_INFO);
     Ok(())
 }

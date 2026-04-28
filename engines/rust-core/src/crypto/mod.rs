@@ -4,9 +4,10 @@
 //!
 //! ## 模块结构
 //!
-//! - `sm2` - SM2 签名验签、密钥交换
-//! - `sm3` - SM3 哈希、HMAC
-//! - `sm4` - SM4-CBC、SM4-GCM 加解密
+//! - `sm2` - SM2 签名验签、密钥交换、公钥加密
+//! - `sm3` - SM3 哈希、HMAC-SM3
+//! - `sm4` - SM4-ECB/CBC/CTR/GCM 加解密
+//! - `util` - 椭圆曲线数学运算工具
 //! - `certificate` - 国密证书解析验证
 //!
 //! ## 性能指标
@@ -24,7 +25,8 @@
 //! use cgbase_core::crypto::{Sm2, Sm3, Sm4, Sm4Mode};
 //!
 //! // SM2 密钥生成与签名
-//! let sm2 = Sm2::generate_keypair()?;
+//! let keypair = Sm2::generate_keypair()?;
+//! let sm2 = Sm2::with_keypair(keypair);
 //! let signature = sm2.sign("message")?;
 //! let valid = sm2.verify("message", &signature)?;
 //!
@@ -32,8 +34,7 @@
 //! let hash = Sm3::hash("data");
 //!
 //! // SM4 加解密
-//! let key = Sm4::generate_key();
-//! let sm4 = Sm4::new(key, Sm4Mode::Gcm)?;
+//! let sm4 = Sm4::generate(Sm4Mode::Cbc);
 //! let encrypted = sm4.encrypt("plaintext")?;
 //! let decrypted = sm4.decrypt(&encrypted)?;
 //! ```
@@ -48,7 +49,7 @@ pub use sm2::{Sm2, Sm2Keypair, Sm2PublicKey, Sm2PrivateKey, Sm2Signature};
 pub use sm3::{Sm3, Sm3Hmac};
 pub use sm4::{Sm4, Sm4Mode, Sm4Key};
 pub use certificate::{Sm2Certificate, CertificateChain};
-pub use util::{Scalar, Point, FieldElement};
+pub use util::{Scalar, Point, FieldElement, sm2_base_point, sm2_p, sm2_n, sm2_a, sm2_b, SM2_H};
 
 /// 国密算法版本标识
 pub const GM_VERSION: &str = "GM/T 0003-2012";
@@ -62,84 +63,82 @@ pub const SM3_OID: &[u8] = &[0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02];
 /// SM4 算法 OID
 pub const SM4_OID: &[u8] = &[0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x03];
 
-/// SM2 推荐曲线参数
-/// 基于 GM/T 0003-2012 标准
-pub mod sm2_params {
-    use crate::crypto::util::FieldElement;
-    
-    /// 曲线方程参数 p（大素数）
-    /// p = 2^256 - 2^224 - 2^96 + 2^64 - 1
-    pub const P: FieldElement = FieldElement([
-        0xff, 0xff, 0xff, 0xfe, 0xff, 0xff, 0xff, 0xff,
-        0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
-        0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00,
-        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01,
-    ]);
-    
-    /// 曲线方程参数 a
-    pub const A: FieldElement = FieldElement([
-        0xff, 0xff, 0xff, 0xfe, 0xff, 0xff, 0xff, 0xff,
-        0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
-        0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00,
-        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03,
-    ]);
-    
-    /// 曲线方程参数 b
-    pub const B: FieldElement = FieldElement([
-        0x28, 0xe9, 0xfa, 0x9e, 0x9d, 0x9f, 0x5e, 0x34,
-        0x4d, 0x5a, 0x9e, 0x4b, 0xcf, 0x65, 0x09, 0xa7,
-        0xf3, 0x97, 0x89, 0xf5, 0x15, 0xab, 0x8f, 0x92,
-        0xbb, 0xbc, 0xa4, 0x1c, 0x8e, 0x75, 0x8b, 0x72,
-    ]);
-    
-    /// 基点 G 的 x 坐标
-    pub const GX: FieldElement = FieldElement([
-        0x32, 0xc4, 0xae, 0x2c, 0x1f, 0x19, 0x81, 0x19,
-        0x5f, 0x99, 0x04, 0x46, 0x6a, 0x39, 0xc9, 0x94,
-        0x8f, 0xe3, 0x0b, 0xbf, 0xf2, 0x66, 0x0b, 0xe1,
-        0x71, 0xa4, 0x68, 0xcc, 0x73, 0xf8, 0x77, 0x59,
-    ]);
-    
-    /// 基点 G 的 y 坐标
-    pub const GY: FieldElement = FieldElement([
-        0x6f, 0x8b, 0x6e, 0x0a, 0x9a, 0x1c, 0xb4, 0xc8,
-        0x9c, 0x3a, 0x24, 0x9d, 0x51, 0x05, 0x70, 0x07,
-        0x4f, 0xa3, 0x8d, 0x7b, 0x82, 0x30, 0x50, 0x6b,
-        0x6d, 0xf9, 0x92, 0x1c, 0x1a, 0x8b, 0x85, 0x4b,
-    ]);
-    
-    /// 曲线阶 n
-    pub const N: FieldElement = FieldElement([
-        0xff, 0xff, 0xff, 0xfe, 0xff, 0xff, 0xff, 0xff,
-        0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x72,
-        0x03, 0xdf, 0x0b, 0x21, 0xb6, 0xf2, 0x0b, 0xf3,
-        0xf9, 0x63, 0xf4, 0x9c, 0x1b, 0x9c, 0xa7, 0x3f,
-    ]);
-    
-    /// 余因子 h
-    pub const H: u64 = 1;
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-    
+
     #[test]
     fn test_sm2_generate_keypair() {
         let keypair = Sm2::generate_keypair().unwrap();
         assert!(!keypair.private_key().as_bytes().is_empty());
         assert!(!keypair.public_key().as_bytes().is_empty());
+        assert!(keypair.public_key().is_valid());
     }
-    
+
     #[test]
     fn test_sm3_hash() {
         let hash = Sm3::hash("abc");
         assert_eq!(hash.len(), 32);
+        let expected_hex = "66c7f0f462eeedd9d1f2d46bdc10e4e24167c4875cf2f7a2297da02b8f4ba8e0";
+        assert_eq!(hex::encode(hash), expected_hex);
     }
-    
+
     #[test]
     fn test_sm4_generate_key() {
-        let key = Sm4::generate_key();
-        assert_eq!(key.as_bytes().len(), 16);
+        let sm4 = Sm4::generate(Sm4Mode::Cbc);
+        assert_eq!(sm4.key().as_bytes().len(), 16);
+    }
+
+    #[test]
+    fn test_sm2_sign_verify() {
+        let keypair = Sm2::generate_keypair().unwrap();
+        let sm2 = Sm2::with_keypair(keypair.clone());
+
+        let message = b"test message for SM2 signature";
+        let signature = sm2.sign(message).unwrap();
+
+        let sm2_verify = Sm2::with_public_key(keypair.public_key().clone());
+        let valid = sm2_verify.verify(message, &signature).unwrap();
+        assert!(valid);
+    }
+
+    #[test]
+    fn test_sm4_cbc_encrypt_decrypt() {
+        let sm4 = Sm4::generate(Sm4Mode::Cbc);
+        let plaintext = b"test data for SM4 CBC encryption";
+        let ciphertext = sm4.encrypt(plaintext).unwrap();
+        let decrypted = sm4.decrypt(&ciphertext).unwrap();
+        assert_eq!(decrypted, plaintext);
+    }
+
+    #[test]
+    fn test_sm4_gcm_encrypt_decrypt() {
+        let sm4 = Sm4::generate(Sm4Mode::Gcm);
+        let plaintext = b"test data for SM4 GCM encryption";
+        let ciphertext = sm4.encrypt(plaintext).unwrap();
+        let decrypted = sm4.decrypt(&ciphertext).unwrap();
+        assert_eq!(decrypted, plaintext);
+    }
+
+    #[test]
+    fn test_hmac_sm3() {
+        let key = b"test_key";
+        let data = b"test_data";
+        let hmac = Sm3Hmac::hmac(key, data);
+        assert_eq!(hmac.len(), 32);
+    }
+
+    #[test]
+    fn test_sm2_key_exchange() {
+        let keypair_a = Sm2::generate_keypair().unwrap();
+        let keypair_b = Sm2::generate_keypair().unwrap();
+
+        let sm2_a = Sm2::with_keypair(keypair_a.clone());
+        let sm2_b = Sm2::with_keypair(keypair_b.clone());
+
+        let shared_a = sm2_a.key_exchange(keypair_b.public_key()).unwrap();
+        let shared_b = sm2_b.key_exchange(keypair_a.public_key()).unwrap();
+
+        assert_eq!(shared_a, shared_b);
     }
 }
